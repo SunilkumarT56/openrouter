@@ -2,7 +2,7 @@ import { treaty } from '@elysiajs/eden'
 import type { App } from 'app'
 import { createContext, useContext } from 'react';
 
-const client = treaty<App>('localhost:3000', {
+const client = treaty<App>('localhost:9008', {
     fetch: {
         credentials: 'include'
     }

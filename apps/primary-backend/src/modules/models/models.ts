@@ -6,6 +6,12 @@ export namespace ModelsModel {
             id: t.String(),
             name: t.String(),
             slug: t.String(),
+            description: t.Nullable(t.String()),
+            category: t.Nullable(t.String()),
+            pricingLabel: t.Nullable(t.String()),
+            isFree: t.Boolean(),
+            contextWindow: t.Nullable(t.Number()),
+            releaseDate: t.Nullable(t.Date()),
             company: t.Object({
                 id: t.String(),
                 name: t.String(),
@@ -20,7 +26,10 @@ export namespace ModelsModel {
         providers: t.Array(t.Object({
             id: t.String(),
             name: t.String(),
-            website: t.String()
+            slug: t.String(),
+            website: t.String(),
+            isActive: t.Boolean(),
+            availabilityScore: t.Number()
         }))
     })
 

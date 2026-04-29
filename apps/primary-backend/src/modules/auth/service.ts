@@ -2,10 +2,11 @@ import { prisma } from "db";
 import { jwt } from '@elysiajs/jwt'
 
 export abstract class AuthService {
-    static async signup(email: string, password: string): Promise<string> {
+    static async signup(email: string, password: string, name?: string): Promise<string> {
         const user = await prisma.user.create({
             data: {
                 email,
+                name,
                 password: await Bun.password.hash(password)
             }
         })
@@ -35,6 +36,8 @@ export abstract class AuthService {
                 id
             },
             select: {
+                name: true,
+                email: true,
                 credits: true
             }
         })

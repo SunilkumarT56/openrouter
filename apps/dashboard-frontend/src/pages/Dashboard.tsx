@@ -7,12 +7,23 @@ import { Link } from "react-router";
 import {
     Key,
     Coins,
+    Zap,
     Activity,
     Plus,
     ArrowRight,
     Loader2,
     Layers,
 } from "lucide-react";
+
+import {
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    ResponsiveContainer,
+} from "recharts";
 
 export function Dashboard() {
     const elysiaClient = useElysiaClient();
@@ -35,14 +46,39 @@ export function Dashboard() {
         },
     });
 
+    const summaryQuery = useQuery({
+        queryKey: ["usage-summary"],
+        queryFn: async () => {
+            const response = await elysiaClient.analytics.summary.get();
+            if (response.error) throw new Error("Failed to fetch summary");
+            return response.data;
+        }
+    });
+
+    const historyQuery = useQuery({
+        queryKey: ["usage-history"],
+        queryFn: async () => {
+            const response = await elysiaClient.analytics.history.get();
+            if (response.error) throw new Error("Failed to fetch history");
+            return response.data;
+        }
+    });
+
+    const apiKeyStatsQuery = useQuery({
+        queryKey: ["api-key-stats"],
+        queryFn: async () => {
+            const response = await elysiaClient.analytics["api-keys"].get();
+            if (response.error) throw new Error("Failed to fetch API key stats");
+            return response.data;
+        }
+    });
+
     const apiKeys = apiKeysQuery.data?.apiKeys ?? [];
     const activeKeys = apiKeys.filter((k) => !k.disabled);
-    const totalCreditsUsed = apiKeys.reduce(
-        (sum, k) => sum + (k.credisConsumed ?? 0),
-        0
-    );
-    const modelCount = modelsQuery.data?.models?.length ?? 0;
-    const isLoading = apiKeysQuery.isLoading;
+    const summary = summaryQuery.data;
+    const history = historyQuery.data ?? [];
+    const apiKeyStats = apiKeyStatsQuery.data ?? [];
+    const isLoading = apiKeysQuery.isLoading || summaryQuery.isLoading || apiKeyStatsQuery.isLoading;
 
     return (
         <DashboardLayout>
@@ -66,16 +102,16 @@ export function Dashboard() {
                         <Card className="bg-card/50 border-border/50">
                             <CardHeader className="pb-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-muted-foreground">Active API Keys</span>
-                                    <Key className="size-4 text-muted-foreground/60" />
+                                    <span className="text-sm text-muted-foreground">Total Requests</span>
+                                    <Activity className="size-4 text-muted-foreground/60" />
                                 </div>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-3xl font-bold tracking-tight">
-                                    {activeKeys.length}
+                                    {summary?.totalRequests.toLocaleString() ?? 0}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    {apiKeys.length} total
+                                    all time
                                 </p>
                             </CardContent>
                         </Card>
@@ -89,10 +125,10 @@ export function Dashboard() {
                             </CardHeader>
                             <CardContent>
                                 <p className="text-3xl font-bold tracking-tight">
-                                    {totalCreditsUsed.toLocaleString()}
+                                    {summary?.totalCreditsUsed.toLocaleString() ?? 0}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    across all keys
+                                    {((summary?.totalInputTokens ?? 0) + (summary?.totalOutputTokens ?? 0)).toLocaleString()} tokens
                                 </p>
                             </CardContent>
                         </Card>
@@ -100,21 +136,123 @@ export function Dashboard() {
                         <Card className="bg-card/50 border-border/50">
                             <CardHeader className="pb-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-muted-foreground">Available Models</span>
-                                    <Layers className="size-4 text-muted-foreground/60" />
+                                    <span className="text-sm text-muted-foreground">Active API Keys</span>
+                                    <Key className="size-4 text-muted-foreground/60" />
                                 </div>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-3xl font-bold tracking-tight">
-                                    {modelCount}
+                                    {activeKeys.length}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    from all providers
+                                    {apiKeys.length} total
                                 </p>
                             </CardContent>
                         </Card>
                     </div>
                 )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* Usage Chart */}
+                    <Card className="bg-card/30 border-border/50 p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 className="text-sm font-semibold">Usage History</h2>
+                                <p className="text-xs text-muted-foreground mt-0.5">Requests per day (Last 7 days)</p>
+                            </div>
+                        </div>
+                        <div className="h-[200px] w-full">
+                            {historyQuery.isLoading ? (
+                                <div className="h-full flex items-center justify-center">
+                                    <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                                </div>
+                            ) : history.length === 0 ? (
+                                <div className="h-full flex items-center justify-center text-xs text-muted-foreground">
+                                    No activity data available
+                                </div>
+                            ) : (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={history}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(1 0 0 / 0.05)" />
+                                        <XAxis
+                                            dataKey="date"
+                                            axisLine={false}
+                                            tickLine={false}
+                                            tick={{ fill: 'oklch(1 0 0 / 0.4)', fontSize: 10 }}
+                                            dy={10}
+                                        />
+                                        <YAxis
+                                            axisLine={false}
+                                            tickLine={false}
+                                            tick={{ fill: 'oklch(1 0 0 / 0.4)', fontSize: 10 }}
+                                        />
+                                        <Tooltip
+                                            cursor={{ fill: 'oklch(1 0 0 / 0.03)' }}
+                                            content={({ active, payload }) => {
+                                                if (active && payload && payload.length) {
+                                                    const item = payload[0];
+                                                    if (!item || !item.payload) return null;
+
+                                                    return (
+                                                        <div className="bg-card/90 backdrop-blur-md border border-border/50 p-2 rounded-lg shadow-xl text-[10px]">
+                                                            <p className="font-medium text-foreground mb-1">{item.payload.date}</p>
+                                                            <p className="text-primary">{item.value} requests</p>
+                                                            <p className="text-muted-foreground">{item.payload.credits} credits</p>
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            }}
+                                        />
+                                        <Bar
+                                            dataKey="count"
+                                            radius={[4, 4, 0, 0]}
+                                            fill="oklch(0.7 0.15 55)"
+                                        />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            )}
+                        </div>
+                    </Card>
+
+                    {/* API Key Breakdown */}
+                    <Card className="bg-card/30 border-border/50 p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 className="text-sm font-semibold">Usage by API Key</h2>
+                                <p className="text-xs text-muted-foreground mt-0.5">Distribution of credits and requests</p>
+                            </div>
+                        </div>
+                        <div className="space-y-4">
+                            {apiKeyStats.length === 0 ? (
+                                <div className="h-[200px] flex items-center justify-center text-xs text-muted-foreground">
+                                    No key usage data available
+                                </div>
+                            ) : (
+                                <div className="overflow-auto max-h-[200px] pr-2">
+                                    <table className="w-full text-[11px]">
+                                        <thead>
+                                            <tr className="text-muted-foreground border-b border-border/30">
+                                                <th className="text-left py-2 font-medium">Key Name</th>
+                                                <th className="text-right py-2 font-medium">Requests</th>
+                                                <th className="text-right py-2 font-medium">Credits</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border/20">
+                                            {apiKeyStats.map((stat) => (
+                                                <tr key={stat.apiKeyId}>
+                                                    <td className="py-2.5 font-medium truncate max-w-[120px]">{stat.name}</td>
+                                                    <td className="py-2.5 text-right tabular-nums">{stat.count.toLocaleString()}</td>
+                                                    <td className="py-2.5 text-right tabular-nums text-emerald-400 font-semibold">{stat.creditsUsed.toLocaleString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    </Card>
+                </div>
 
                 {/* Quick actions */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -209,7 +347,7 @@ export function Dashboard() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 text-right tabular-nums">
-                                                {(key.credisConsumed ?? 0).toLocaleString()}
+                                                {(key.creditsConsumed ?? 0).toLocaleString()}
                                             </td>
                                         </tr>
                                     ))}

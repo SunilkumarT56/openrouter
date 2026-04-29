@@ -26,7 +26,12 @@ export const app = new Elysia({ prefix: "api-keys" })
         }
     })
     .post("/", async ({ userId, body }) => {
-        const { apiKey, id } = await ApiKeyService.createApiKey(body.name, Number(userId))
+        const { apiKey, id } = await ApiKeyService.createApiKey(
+            body.name, 
+            Number(userId),
+            body.monthlyLimit,
+            body.expiresAt
+        )
         return {
             id,
             apiKey

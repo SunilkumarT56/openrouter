@@ -13,17 +13,21 @@ export abstract class ApiKeyService {
         return `sk-or-v1-${suffixKey}`
     }
 
-    static async createApiKey(name: string, userId: number): Promise<{
+    static async createApiKey(name: string, userId: number, monthlyLimit?: number | null, expiresAt?: string | null): Promise<{
         id: string,
         apiKey: string
     }> {
 
         const apiKey = ApiKeyService.createRandomApiKey();
+        const keyPreview = `${apiKey.slice(0, 12)}...${apiKey.slice(-4)}`;
         const apiKeyDb = await prisma.apiKey.create({
             data: {
                 name, 
                 apiKey,
-                userId
+                userId,
+                keyPreview,
+                monthlyLimit,
+                expiresAt: expiresAt ? new Date(expiresAt) : null
             }
         })
 
@@ -45,9 +49,12 @@ export abstract class ApiKeyService {
             id: apiKey.id.toString(),
             apiKey: apiKey.apiKey,
             name: apiKey.name,
-            credisConsumed: apiKey.creditsConsumed,
+            creditsConsumed: apiKey.creditsConsumed,
+            usageAmount: apiKey.usageAmount,
+            keyPreview: apiKey.keyPreview,
             lastUsed: apiKey.lastUsed,
-            disabled: apiKey.disabled
+            disabled: apiKey.disabled,
+            createdAt: apiKey.createdAt.toISOString()
         }))
     }
 

@@ -13,4 +13,17 @@ export namespace PaymentsModel {
     })
 
     export type onrampFailedResponseSchema = typeof onrampFailedResponseSchema.static;
+
+    export const historyResponseSchema = t.Object({
+        history: t.Array(t.Object({
+            id: t.Number(),
+            amount: t.Number(),
+            type: t.String(),
+            status: t.String(),
+            reference: t.Nullable(t.String()),
+            createdAt: t.Any() // Date
+        }))
+    })
+
+    export type historyResponseSchema = typeof historyResponseSchema.static;
 }

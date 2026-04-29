@@ -9,47 +9,97 @@ datasource db {
 
 model User {
   id                 Int                 @id @default(autoincrement())
+  name               String?
   email              String              @unique
   password           String
   credits            Int                 @default(1000)
   apiKeys            ApiKey[]
   onrampTransactions OnrampTransaction[]
   conversations      Conversation[]
+  creditTransactions CreditTransaction[]
 }
 
 model ApiKey {
-  id            Int            @id @default(autoincrement())
-  userId        Int
-  name          String
-  apiKey        String         @unique
-  disabled      Boolean        @default(false)
-  deleted       Boolean        @default(false)
-  lastUsed      DateTime?
-  creditsConsumed  Int        @default(0)
+  id Int @id @default(autoincrement())
+
+  userId Int
+  name   String
+  apiKey String @unique
+
+  keyPreview String? // sk-or-v1-xxx...c56
+
+  disabled Boolean @default(false)
+  deleted  Boolean @default(false)
+
+  expiresAt DateTime? // null = Never
+  lastUsed  DateTime?
+
+  creditsConsumed Int   @default(0)
+  usageAmount     Float @default(0) // $ usage shown in UI
+
+  monthlyLimit Int? // null = unlimited
+  hardLimit    Boolean @default(false)
+
+  guardrailAccount   Boolean @default(true)
+  guardrailWorkspace Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
   user          User           @relation(fields: [userId], references: [id])
   conversations Conversation[]
+
+  @@index([userId, deleted, disabled])
+  @@index([apiKey])
 }
 
 model Company {
-  id      Int    @id @default(autoincrement())
+  id      Int     @id @default(autoincrement())
   name    String
   website String
   models  Model[]
 }
 
 model Model {
-  id                    Int                    @id @default(autoincrement())
-  name                  String
-  slug                  String
-  companyId             Int
-  company               Company                @relation(fields: [companyId], references: [id])
+  id Int @id @default(autoincrement())
+
+  name        String
+  slug        String  @unique
+  description String? @db.Text
+
+  category    String? // text, image, audio, video, embeddings
+  subCategory String? // transcription, rerank, speech, etc.
+
+  contextWindow   Int? // 128000
+  maxOutputTokens Int? // 8192
+
+  pricingLabel String? // "free", "paid", "enterprise"
+
+  isFree     Boolean @default(false)
+  isFeatured Boolean @default(false)
+  isActive   Boolean @default(true)
+
+  releaseDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  companyId Int
+  company   Company @relation(fields: [companyId], references: [id])
+
   modelProviderMappings ModelProviderMapping[]
+
+  @@index([companyId])
+  @@index([category])
+  @@index([isActive])
 }
 
 model Provider {
   id                    Int                    @id @default(autoincrement())
   name                  String
+  slug                  String                 @unique
   website               String
+  isActive              Boolean                @default(true)
+  availabilityScore     Int                    @default(100)
   modelProviderMappings ModelProviderMapping[]
 }
 
@@ -81,7 +131,21 @@ model Conversation {
   output                 String
   inputTokenCount        Int
   outputTokenCount       Int
+  creditsCharged         Int?
+  createdAt              DateTime             @default(now())
   user                   User                 @relation(fields: [userId], references: [id])
   apiKey                 ApiKey               @relation(fields: [apiKeyId], references: [id])
   modelProviderMapping   ModelProviderMapping @relation(fields: [modelProviderMappingId], references: [id])
+}
+
+model CreditTransaction {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  apiKeyId  Int?
+  amount    Int
+  type      String
+  status    String   @default("completed")
+  reference String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
 }

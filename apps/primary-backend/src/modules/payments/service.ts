@@ -22,9 +22,29 @@ export abstract class PaymentsService {
                     amount: ONRAMP_AMOUNT,
                     status: "completed"
                 }
+            }),
+            prisma.creditTransaction.create({
+                data: {
+                    userId,
+                    amount: ONRAMP_AMOUNT,
+                    type: "CREDIT",
+                    status: "completed",
+                    reference: "onramp"
+                }
             })
         ])
 
         return user.credits;
+    }
+
+    static async getTransactionHistory(userId: number) {
+        return prisma.creditTransaction.findMany({
+            where: {
+                userId
+            },
+            orderBy: {
+                createdAt: "desc"
+            }
+        })
     }
 }

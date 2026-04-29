@@ -13,6 +13,12 @@ export abstract class ModelsService {
             id: model.id.toString(),
             name: model.name,
             slug: model.slug,
+            description: model.description,
+            category: model.category,
+            pricingLabel: model.pricingLabel,
+            isFree: model.isFree,
+            contextWindow: model.contextWindow,
+            releaseDate: model.releaseDate,
             company: {
                 id: model.company.id.toString(),
                 name: model.company.name,
@@ -27,7 +33,10 @@ export abstract class ModelsService {
         return providers.map(provider => ({
             id: provider.id.toString(),
             name: provider.name,
-            website: provider.website
+            slug: provider.slug,
+            website: provider.website,
+            isActive: provider.isActive,
+            availabilityScore: provider.availabilityScore
         }))
     }
 

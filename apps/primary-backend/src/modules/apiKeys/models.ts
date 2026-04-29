@@ -2,7 +2,9 @@ import { t } from "elysia";
 
 export namespace ApiKeyModel {
     export const createApiKeySchema = t.Object({
-        name: t.String()
+        name: t.String(),
+        monthlyLimit: t.Optional(t.Nullable(t.Number())),
+        expiresAt: t.Optional(t.Nullable(t.String()))
     });
 
     export type createApiKeySchema = typeof createApiKeySchema.static;
@@ -38,9 +40,12 @@ export namespace ApiKeyModel {
             id: t.String(),
             apiKey: t.String(),
             name: t.String(),
-            credisConsumed: t.Number(),
+            creditsConsumed: t.Number(),
+            usageAmount: t.Number(),
+            keyPreview: t.Nullable(t.String()),
             lastUsed: t.Nullable(t.Date()),
-            disabled: t.Boolean()
+            disabled: t.Boolean(),
+            createdAt: t.String()
         }))
     })
 

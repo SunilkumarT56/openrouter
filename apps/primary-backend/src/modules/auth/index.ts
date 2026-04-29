@@ -12,12 +12,17 @@ export const app = new Elysia({ prefix: "auth" })
     )
     .post("/sign-up", async ({ body, status }) => {
         try {
-            const userId = await AuthService.signup(body.email, body.password);
+            const userId = await AuthService.signup(body.email, body.password, body.name);
             return {
                 id: userId
             }
-        } catch(e) {
+        } catch(e: any) {
             console.log(e)
+            if (e.code === 'P2002') {
+                return status(409, {
+                    message: "Email already exists"
+                })
+            }
             return status(400, {
                 message: "Error while signing up"
             })

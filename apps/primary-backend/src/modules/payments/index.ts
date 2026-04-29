@@ -43,3 +43,13 @@ export const app = new Elysia({ prefix: "payments" })
             411: PaymentsModel.onrampFailedResponseSchema
         }
     })
+    .get("/history", async ({ userId }) => {
+        const history = await PaymentsService.getTransactionHistory(Number(userId));
+        return {
+            history
+        }
+    }, {
+        response: {
+            200: PaymentsModel.historyResponseSchema
+        }
+    })

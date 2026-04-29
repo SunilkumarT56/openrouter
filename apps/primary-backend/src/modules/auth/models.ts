@@ -21,6 +21,7 @@ export namespace AuthModel {
     export type signinFailureSchema = typeof signinFailureSchema.static;
 
     export const signupSchema = t.Object({
+        name: t.Optional(t.String()),
         email: t.String(),
         password: t.String()
     })
@@ -32,7 +33,11 @@ export namespace AuthModel {
     })
 
     export const signupFailedResponseSchema = t.Object({
-        message: t.Literal("Error while signing up")
+        message: t.String()
+    })
+
+    export const signupDuplicateEmailResponseSchema = t.Object({
+        message: t.Literal("Email already exists")
     })
 
     export type signupResponseSchema = typeof signinResponseSchema.static;
@@ -40,6 +45,8 @@ export namespace AuthModel {
 
 
     export const profileResponseSchema = t.Object({
+        name: t.Nullable(t.String()),
+        email: t.String(),
         credits: t.Number()
     })
 

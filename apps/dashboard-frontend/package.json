@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot --port 3001 src/index.ts",
+    "dev": "bun --hot --port 5176 src/index.ts",
     "start": "NODE_ENV=production bun src/index.ts",
     "build": "bun run build.ts"
   },
@@ -21,6 +21,7 @@
     "react": "^19",
     "react-dom": "^19",
     "react-router": "^7.13.0",
+    "recharts": "^3.8.1",
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {

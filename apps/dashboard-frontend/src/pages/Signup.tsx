@@ -16,6 +16,7 @@ import {
 import { ArrowRight, Mail, Lock, Loader2, AlertCircle, CheckCircle2, Zap } from "lucide-react";
 
 export function Signup() {
+    const nameRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const elysiaClient = useElysiaClient();
@@ -23,13 +24,16 @@ export function Signup() {
 
     const mutation = useMutation({
         mutationFn: async ({
+            name,
             email,
             password,
         }: {
+            name?: string;
             email: string;
             password: string;
         }) => {
             const response = await elysiaClient.auth["sign-up"].post({
+                name,
                 email,
                 password,
             });
@@ -107,11 +111,28 @@ export function Signup() {
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 mutation.mutate({
+                                    name: nameRef.current?.value,
                                     email: emailRef.current!.value,
                                     password: passwordRef.current!.value,
                                 });
                             }}
                         >
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Name</Label>
+                                <div className="relative">
+                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 size-4 flex items-center justify-center">
+                                        <div className="size-1.5 rounded-full bg-muted-foreground/60" />
+                                    </div>
+                                    <Input
+                                        id="name"
+                                        ref={nameRef}
+                                        type="text"
+                                        placeholder="John Doe"
+                                        className="pl-10 h-10"
+                                    />
+                                </div>
+                            </div>
+
                             <div className="space-y-2">
                                 <Label htmlFor="email">Email</Label>
                                 <div className="relative">

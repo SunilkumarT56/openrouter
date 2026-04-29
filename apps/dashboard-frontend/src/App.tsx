@@ -1,4 +1,4 @@
-import type { App } from "app";
+import type { App as AppType } from "app";
 import "./index.css";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { Signin } from "./pages/Signin";
@@ -6,12 +6,14 @@ import { Signup } from "./pages/Signup";
 import { Dashboard } from "./pages/Dashboard";
 import { Credits } from "./pages/Credits";
 import { ApiKeys } from "./pages/ApiKeys";
+import { History } from "./pages/History";
+import { Models } from "./pages/Models";
 import { Landing } from "./pages/Landing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ElysiaClientContextProvider } from "./providers/Eden";
 import { treaty } from "@elysiajs/eden";
 
-const client = treaty<App>('localhost:3000', {
+const client = treaty<AppType>('http://localhost:9008', {
   fetch: {
     credentials: 'include'
   }
@@ -30,6 +32,8 @@ export function App() {
               <Route path={"/signup"} element={<Signup />} /> 
               <Route path={"/signin"} element={<Signin />} /> 
               <Route path={"/dashboard"} element={<Dashboard />} /> 
+              <Route path={"/history"} element={<History />} /> 
+              <Route path={"/models"} element={<Models />} /> 
               <Route path={"/credits"} element={<Credits />} /> 
               <Route path={"/api-keys"} element={<ApiKeys />} /> 
             </Routes>
