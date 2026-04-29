@@ -10,6 +10,7 @@ export const app = new Elysia({ prefix: "auth" })
             secret: process.env.JWT_SECRET!
         })
     )
+    //@ts-ignore
     .post("/sign-up", async ({ body, status }) => {
         try {
             const userId = await AuthService.signup(body.email, body.password, body.name);
@@ -19,7 +20,7 @@ export const app = new Elysia({ prefix: "auth" })
         } catch(e: any) {
             console.log(e)
             if (e.code === 'P2002') {
-                return status(409, {
+                return status(400, {
                     message: "Email already exists"
                 })
             }

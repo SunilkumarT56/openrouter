@@ -15,6 +15,7 @@ export abstract class ModelsService {
             slug: model.slug,
             description: model.description,
             category: model.category,
+            subCategory: model.subCategory,
             pricingLabel: model.pricingLabel,
             isFree: model.isFree,
             contextWindow: model.contextWindow,

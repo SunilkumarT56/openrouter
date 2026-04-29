@@ -8,7 +8,7 @@ export namespace ConversationsModel {
             output: t.String(),
             inputTokenCount: t.Number(),
             outputTokenCount: t.Number(),
-            creditsCharged: t.Number(),
+            creditsCharged: t.Nullable(t.Number()),
             createdAt: t.Any(),
             modelProviderMapping: t.Object({
                 model: t.Object({

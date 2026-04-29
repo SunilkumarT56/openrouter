@@ -71,6 +71,6 @@ export abstract class AnalyticsService {
             date: h.createdAt.toISOString().split('T')[0],
             count: h._count.id,
             credits: h._sum.creditsCharged || 0
-        }));
+        } as { date: string; count: number; credits: number; }));
     }
 }

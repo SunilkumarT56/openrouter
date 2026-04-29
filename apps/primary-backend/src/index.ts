@@ -4,8 +4,10 @@ import { cors } from "@elysiajs/cors";
 app
   .use(
     cors({
-      origin: "http://localhost:5176",
+      origin: /^https?:\/\/localhost:\d+$/,
       credentials: true,
     }),
   )
   .listen(9008);
+
+console.log("🦊 Primary Backend is running at http://localhost:9008");

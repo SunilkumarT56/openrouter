@@ -8,10 +8,11 @@ export namespace ModelsModel {
             slug: t.String(),
             description: t.Nullable(t.String()),
             category: t.Nullable(t.String()),
+            subCategory: t.Nullable(t.String()),
             pricingLabel: t.Nullable(t.String()),
             isFree: t.Boolean(),
             contextWindow: t.Nullable(t.Number()),
-            releaseDate: t.Nullable(t.Date()),
+            releaseDate: t.Nullable(t.Union([t.Date(), t.String()])),
             company: t.Object({
                 id: t.String(),
                 name: t.String(),

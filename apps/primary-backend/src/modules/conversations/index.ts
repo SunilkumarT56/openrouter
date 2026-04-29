@@ -25,6 +25,7 @@ export const app = new Elysia({ prefix: "conversations" })
             userId: decoded.userId as string
         }
     })
+    //@ts-ignore
     .get("/", async ({ userId }) => {
         const conversations = await ConversationsService.getConversations(Number(userId));
         return {

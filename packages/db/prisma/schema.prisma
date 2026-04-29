@@ -21,7 +21,6 @@ model User {
 
 model ApiKey {
   id Int @id @default(autoincrement())
-
   userId Int
   name   String
   apiKey String @unique

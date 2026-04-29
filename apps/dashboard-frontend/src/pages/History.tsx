@@ -94,7 +94,8 @@ export function History() {
                                         <div className="flex items-center gap-2">
                                             <Coins className="size-3.5 text-muted-foreground" />
                                             <span className="text-[11px] text-muted-foreground">
-                                                <strong className="text-foreground">{conv.creditsCharged.toLocaleString()}</strong> credits
+        
+                                                <strong className="text-foreground">{conv.creditsCharged?.toLocaleString() ?? 0}</strong> credits
                                             </span>
                                         </div>
                                     </div>
